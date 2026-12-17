@@ -15,7 +15,8 @@ usage() {
     cat <<'HELP'
 Usage: ./build-cosmic-debian-arm64.sh [--build-only] [--jobs N] [--work-dir DIR]
 
-Build COSMIC Epoch 1.12.0 from source on Debian 13 (trixie) arm64.
+Build COSMIC Epoch 1.12.0 from source on Debian testing (forky) or Debian 13
+(trixie) arm64.
 The script installs build prerequisites through Apt, compiles as your user,
 then installs a local .deb. Run it as a regular user with sudo access.
 
@@ -69,8 +70,11 @@ done
 [[ -r /etc/os-release ]] || die 'Missing /etc/os-release.'
 # shellcheck disable=SC1091
 . /etc/os-release
-[[ ${ID:-} == debian && ${VERSION_CODENAME:-} == trixie ]] ||
-    die 'This script targets Debian 13 (trixie).'
+[[ ${ID:-} == debian ]] || die 'This script requires Debian.'
+case ${VERSION_CODENAME:-} in
+    forky|trixie) ;;
+    *) die 'This script targets Debian testing (forky) and Debian 13 (trixie).' ;;
+esac
 [[ $(dpkg --print-architecture) == arm64 && $(uname -m) == aarch64 ]] ||
     die 'This script requires a Debian arm64 userspace and an aarch64 kernel.'
 command -v sudo >/dev/null || die 'Install sudo and run as a user with sudo access.'
@@ -91,7 +95,7 @@ build_deps=(
     libgstreamer-plugins-base1.0-dev libgstreamer1.0-dev libheif-dev libinput-dev
     libpam0g-dev libpipewire-0.3-dev libpixman-1-dev libpulse-dev libseat-dev
     libspa-0.2-dev libssl-dev libsystemd-dev libudev-dev libwayland-dev libxcb1-dev
-    libxkbcommon-dev lld meson mold nasm ninja-build pkg-config zlib1g-dev
+    libxkbcommon-dev lld meson nasm ninja-build pkg-config zlib1g-dev
 )
 printf 'Installing Debian build prerequisites.\n'
 sudo apt-get update
